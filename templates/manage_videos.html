@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Videos - {{ course.title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Manage Videos for {{ course.title }}</h1>
+                <p>Add, edit, or delete videos in this course.</p>
+            </header>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="toolbar">
+                <button class="btn btn-primary" type="button" data-show-add-video>Add New Video</button>
+                <a href="{{ url_for('instructor.create_assignment') }}" class="btn btn-secondary">Add Assignment</a>
+                <a href="{{ url_for('instructor.manage_courses_instructor') }}" class="btn btn-secondary">Back to My Courses</a>
+            </div>
+
+            <div id="add-video-form" class="hidden spaced-bottom">
+                <form method="POST" action="{{ url_for('instructor.add_video', course_id=course.id) }}">
+                    <label for="title">Video Title:</label>
+                    <input type="text" id="title" name="title" required>
+                    <label for="url">Video URL:</label>
+                    <input type="url" id="url" name="url" required placeholder="e.g., https://www.youtube.com/embed/...">
+                    <label for="order">Order:</label>
+                    <input type="number" id="order" name="order" min="1" required>
+                    <button type="submit" class="btn btn-primary">Add Video</button>
+                    <button type="button" data-hide-add-video>Cancel</button>
+                </form>
+                {% if error %}
+                <p class="error-text">{{ error }}</p>
+                {% endif %}
+            </div>
+
+            <section class="course-table-container">
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Order</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for video in videos %}
+                        <tr>
+                            <td>{{ video.title }}</td>
+                            <td>{{ video.order }}</td>
+                            <td class="actions">
+                                <a href="{{ url_for('instructor.edit_video', video_id=video.id) }}" class="btn btn-edit">Edit</a>
+                                <form method="POST" action="{{ url_for('instructor.delete_video', video_id=video.id) }}" class="inline-form" data-confirm="Are you sure you want to delete this video?">
+                                    <button type="submit" class="btn btn-delete">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common_ui.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/manage_videos.js') }}"></script>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

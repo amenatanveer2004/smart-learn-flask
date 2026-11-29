@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discussions - SmartLearn LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/discussions.css') }}">
+</head>
+
+<body class="discussions-page">
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+                    <li class="active"><a href="{{ url_for('student.discussions') }}">Discussions</a></li>
+                    <li><a href="{{ url_for('student.jarvis_page') }}">AI Assistant</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Discussions</h1>
+                <p>Start threads and collaborate with classmates in your enrolled courses.</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <section class="discussion-card discussion-form">
+                <h2 style="margin:0 0 10px 0;">Start a new discussion</h2>
+                <form method="POST" action="{{ url_for('student.discussions') }}">
+                    <div class="form-group" style="max-width: 680px;">
+                        <label for="course_id">Course</label>
+                        <select class="form-control" id="course_id" name="course_id" required>
+                            <option value="" disabled selected>Select a course</option>
+                            {% for c in courses %}
+                            <option value="{{ c.id }}">{{ c.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="max-width: 680px;">
+                        <label for="title">Title</label>
+                        <input class="form-control" id="title" name="title" type="text" maxlength="200" placeholder="e.g., Doubt in Week 2 assignment" required>
+                    </div>
+                    <div class="form-group" style="max-width: 900px;">
+                        <label for="content">Message</label>
+                        <textarea class="form-control" id="content" name="content" placeholder="Write your question or topic…" required></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Create</button>
+                </form>
+            </section>
+
+            <section>
+                <h2 style="margin:18px 0 10px 0;">Recent threads</h2>
+
+                {% if not threads %}
+                <div class="discussion-card">
+                    <div class="discussion-meta">No discussions yet. Create the first one.</div>
+                </div>
+                {% endif %}
+
+                {% for t in threads %}
+                <div class="discussion-card">
+                    <div class="discussion-title-row">
+                        <div>
+                            <div style="font-weight:600;">
+                                <a href="{{ url_for('student.discussion_thread', thread_id=t.id) }}">{{ t.title }}</a>
+                            </div>
+                            <div class="discussion-meta">
+                                {{ t.course.title if t.course else 'Course' }}
+                                • Updated {{ t.updated_at.strftime('%Y-%m-%d %H:%M') if t.updated_at else 'N/A' }}
+                            </div>
+                        </div>
+                        {% if t.is_locked %}
+                        <span class="badge-locked">Locked</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>
+

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block container_class %}student-container{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ai_mentor_bot.css') }}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/ai_mentor_bot.js') }}"></script>
+{% endblock %}

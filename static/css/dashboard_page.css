@@ -1,0 +1,102 @@
+/* Scoped improvements for /dashboard (student) */
+
+.dashboard-page .courses-grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 320px));
+    gap: 16px;
+    align-items: stretch;
+    justify-content: start;
+    margin-bottom: 16px;
+}
+
+/* Match /courses card sizing */
+.dashboard-page .course-card {
+    width: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-page .course-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+}
+
+.dashboard-page .course-thumbnail {
+    height: 132px;
+    border-radius: 12px 12px 0 0;
+}
+
+.dashboard-page .course-thumbnail img {
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+}
+
+.dashboard-page .course-content {
+    padding: 14px;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+
+.dashboard-page .course-content h3 {
+    font-size: 1.05rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+}
+
+.dashboard-page .progress-bar-container {
+    height: 6px;
+    border-radius: 4px;
+}
+
+.dashboard-page .course-actions .btn {
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 8px;
+}
+
+.dashboard-page .course-actions--recs {
+    gap: 8px;
+}
+
+.dashboard-page .course-actions {
+    margin-top: auto;
+}
+
+.dashboard-page .rec-reason {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (max-width: 700px) {
+    .dashboard-page .courses-grid-container {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    .dashboard-page .course-thumbnail {
+        height: 120px;
+    }
+}
+
+/* Reduce large vertical whitespace on dashboard sections */
+.dashboard-page .dashboard-section {
+    margin-bottom: 24px;
+}
+
+.dashboard-page .courses-grid {
+    margin-top: 12px;
+}
+
+.dashboard-page .courses-grid h2 {
+    margin-bottom: 12px;
+    font-size: 1.35rem;
+}

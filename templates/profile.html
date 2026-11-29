@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="profile-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li class="active"><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="main-header">
+                <h1>My Profile</h1>
+                <p>Manage your personal information and account settings.</p>
+            </header>
+            <div class="profile-canvas">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <p class="{{ 'success-text' if category == 'success' else 'error-text' }}">{{ message }}</p>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+                {% if error %}
+                <p class="error-text">{{ error }}</p>
+                {% endif %}
+                {% if success %}
+                <p class="success-text">{{ success }}</p>
+                {% endif %}
+                <form action="{{ url_for('instructor.profile') }}" method="post">
+                    <h3>Personal Information</h3>
+                    <div class="form-group">
+                        <label for="fullname">Full Name</label>
+                        <input type="text" id="fullname" name="fullname" value="{{ user.fullname }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" value="{{ user.username }}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" value="{{ user.email }}">
+                    </div>
+                    {% if user.role=='instructor' and instructor %}
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <input type="text" id="department" name="department" value="{{ instructor.department }}">
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <h3>Change Password</h3>
+                    <div class="form-group">
+                        <label for="current-password">Current Password</label>
+                        <input type="password" id="current-password" name="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-password">New Password</label>
+                        <input type="password" id="new-password" name="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-new-password">Confirm New Password</label>
+                        <input type="password" id="confirm-new-password" name="confirm-new-password">
+                    </div>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </form>
+            </div>
+        </main>
+    </div>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

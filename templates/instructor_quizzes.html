@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Quizzes - SmartLearn LMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+</head>
+<body>
+  <div class="instructor-container">
+    <aside class="sidebar">
+      <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+          <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+          <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+          <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+          <li><a href="{{ url_for('instructor.instructor_submissions') }}">Gradebook</a></li>
+          <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+          <li class="active"><a href="{{ url_for('instructor.manage_weekly_quizzes') }}">Weekly Quizzes</a></li>
+          <li><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+          <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+          <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+          <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <h1>Weekly Quizzes</h1>
+        <p>Create and publish weekly quizzes per course. Only published quizzes are visible to students.</p>
+      </header>
+
+      <section class="course-table-container">
+        <table class="course-table">
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Quizzes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if courses and courses|length > 0 %}
+              {% for c in courses %}
+              <tr>
+                <td><strong>{{ c.title }}</strong></td>
+                <td>{{ quiz_count_by_course_id.get(c.id, 0) }}</td>
+                <td class="actions">
+                  <a class="btn btn-secondary" href="{{ url_for('instructor.weekly_quiz_course', course_id=c.id) }}">Manage</a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="3" class="table-cell-center">No courses yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+

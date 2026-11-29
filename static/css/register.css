@@ -1,0 +1,315 @@
+:root {
+    --primary-color: var(--brand-primary);
+    --secondary-color: var(--brand-navy);
+    --text-dark: var(--text);
+    --text-light: #f8f9fa;
+    --bg-light: var(--surface);
+    --footer-height: 56px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    min-height: 100vh;
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* --- Fixed Header --- */
+header {
+    position: sticky;
+    top: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 1rem 0;
+    width: 100%;
+    z-index: 1000;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.6em;
+    font-weight: 700;
+    color: var(--brand-primary);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+}
+
+.logo:hover {
+    color: var(--brand-primary-hover);
+}
+
+nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--text-dark);
+    font-weight: 500;
+    font-size: 15px;
+    transition: opacity 0.2s;
+}
+
+nav a:hover {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+/* --- Main Content & Form Canvas --- */
+.main-container {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px calc(48px + var(--footer-height));
+    width: 100%;
+    min-height: 0;
+}
+
+.register-canvas {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    padding: 45px;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+}
+
+/* --- Register Form Header --- */
+.login-header {
+    margin-bottom: 35px;
+}
+
+.login-header .admin-icon {
+    font-size: 3rem;
+    color: var(--brand-primary);
+    margin-bottom: 15px;
+    display: block;
+}
+
+.login-header h2 {
+    color: #333;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 1.8rem;
+}
+
+.login-header p {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+/* --- Role Selection Box (if present) --- */
+#role-selection-box h2 {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+#role-selection-box p {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.role-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.role-box {
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.role-box h3 {
+    margin: 0;
+    font-size: 1.2em;
+    color: var(--text-dark);
+}
+
+.role-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    border-color: var(--brand-primary);
+}
+
+/* --- Form Styling --- */
+.form-group {
+    text-align: left;
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #444;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e8e8e8;
+    border-radius: 10px;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+    background: #fafafa;
+}
+
+.form-group input:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
+    outline: none;
+    background: white;
+}
+
+.register-button {
+    background: var(--brand-primary);
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+    letter-spacing: 0.3px;
+}
+
+.register-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.14);
+    color: white;
+    background: var(--brand-primary-hover);
+}
+
+/* --- Bottom Text & Footer --- */
+.bottom-text {
+    margin-top: 25px;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+}
+
+.bottom-text a {
+    color: var(--brand-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.bottom-text a:hover {
+    text-decoration: underline;
+}
+
+.bottom-text .btn-secondary {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 16px;
+    background: #f0f0f0;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.bottom-text .btn-secondary:hover {
+    background: #e0e0e0;
+    text-decoration: none;
+}
+
+/* --- Error Message Styling --- */
+.error-message {
+    display: none;
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.error-message.show {
+    display: block;
+}
+
+/* --- Fixed Footer --- */
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    color: var(--text-dark);
+    text-align: center;
+    padding: 15px 0;
+    font-size: 14px;
+    box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+}
+
+footer p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+@media (min-height: 780px) {
+    .main-container {
+        align-items: center;
+    }
+}
+
+@media (max-width: 520px) {
+    header .container {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    nav ul {
+        gap: 14px;
+    }
+
+    .register-canvas {
+        padding: 28px;
+        border-radius: 16px;
+    }
+}

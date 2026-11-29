@@ -1,0 +1,60 @@
+.discussions-page .main-header h1,
+.discussion-thread-page .main-header h1 {
+  margin: 0 0 6px 0;
+}
+
+.discussion-card {
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.discussion-meta {
+  color: #6b7280;
+  font-size: 0.92rem;
+}
+
+.discussion-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.badge-locked {
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.discussion-post {
+  border-top: 1px solid #eef0f6;
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.discussion-post:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.discussion-post .author {
+  font-weight: 600;
+}
+
+.discussion-post .content {
+  white-space: pre-wrap;
+  margin-top: 6px;
+}
+
+.discussion-form textarea {
+  min-height: 120px;
+}

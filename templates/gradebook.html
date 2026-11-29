@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gradebook - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/gradebook.css') }}">
+</head>
+<body>
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li class="active"><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>My Grades</h1>
+                <p>View your grades for submitted assignments.</p>
+            </header>
+
+            <section class="gradebook-table-container">
+                <table class="gradebook-table">
+                    <thead>
+                        <tr>
+                            <th>Assignment</th>
+                            <th>Course</th>
+                            <th>Submitted Date</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub, assignment_title, course_title in submissions %}
+                        <tr>
+                            <td>{{ assignment_title }}</td>
+                            <td>{{ course_title }}</td>
+                            <td>{{ sub.submission_date.strftime('%Y-%m-%d') if sub.submission_date else 'N/A' }}</td>
+                            <td>{% if sub.grade is not none %}{{ sub.grade|int if sub.grade|int == sub.grade else sub.grade }}{% else %}Not Graded{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if not submissions %}
+                        <tr>
+                            <td colspan="4">No submissions found.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+</html>

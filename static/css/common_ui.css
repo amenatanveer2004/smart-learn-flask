@@ -1,0 +1,123 @@
+.theme-scope,
+:root {
+    --brand-primary: #1d4ed8;
+    --brand-primary-hover: #1e40af;
+    --brand-navy: #0f2a44;
+    --brand-accent: #0ea5e9;
+    --brand-gradient: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-navy) 100%);
+
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+
+    --text: #0f172a;
+    --text-muted: #64748b;
+
+    --border: #e2e8f0;
+
+    --success: #16a34a;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+    --info: #0284c7;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+    --shadow-lg: 0 18px 50px rgba(15, 23, 42, 0.14);
+
+    /* Back-compat defaults for older CSS files */
+    --primary-color: var(--brand-primary);
+    --secondary-color: var(--brand-navy);
+    --bg-main: var(--bg);
+    --bg-card: var(--surface);
+    --bg-sidebar: var(--surface);
+    --text-dark: var(--text);
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background-color: var(--bg);
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    color: var(--brand-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--brand-primary-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.22);
+    border-radius: 6px;
+}
+
+.card-like {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.error-text {
+    color: var(--danger);
+}
+
+.success-text {
+    color: var(--success);
+}
+
+.dashboard-section {
+    margin-bottom: 40px;
+}
+
+.image-preview-small {
+    max-width: 200px;
+    height: auto;
+}
+
+.table-cell-center {
+    text-align: center;
+}
+
+.spaced-bottom {
+    margin-bottom: 20px;
+}
+
+.grade-input {
+    width: 70px;
+    padding: 6px 10px;
+}
+
+.map-embed {
+    border: 0;
+}
+
+.description-area {
+    height: 100px;
+}

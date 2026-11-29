@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discussions - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li class="active"><a href="{{ url_for('instructor.discussions') }}">Discussions</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Discussions</h1>
+                <p>Monitor and reply to student discussions across your courses.</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <section class="form-container">
+                <h2 style="margin-top:0;">Start a new discussion</h2>
+                {% if not courses %}
+                <div class="error-message">No courses found for your instructor account. Create a course first to start discussions.</div>
+                {% endif %}
+                <form class="course-form" method="POST" action="{{ url_for('instructor.discussions') }}">
+                    <div class="form-group">
+                        <label for="course_id">Course</label>
+                        <select class="form-control" id="course_id" name="course_id" required>
+                            <option value="" disabled selected>Select a course</option>
+                            {% for c in courses %}
+                            <option value="{{ c.id }}">{{ c.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input class="form-control" id="title" name="title" type="text" maxlength="200" placeholder="e.g., Week 3 clarification" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="content">Message</label>
+                        <textarea class="form-control" id="content" name="content" rows="5" placeholder="Write the discussion topic…" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Create</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="course-table-container">
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Course</th>
+                            <th>Updated</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not threads %}
+                        <tr>
+                            <td colspan="5">No discussion threads yet.</td>
+                        </tr>
+                        {% else %}
+                        {% for t in threads %}
+                        <tr>
+                            <td>{{ t.title }}</td>
+                            <td>{{ t.course.title if t.course else 'Course' }}</td>
+                            <td>{{ t.updated_at.strftime('%Y-%m-%d %H:%M') if t.updated_at else 'N/A' }}</td>
+                            <td>{{ 'Locked' if t.is_locked else 'Open' }}</td>
+                            <td class="actions">
+                                <a class="btn btn-secondary" href="{{ url_for('instructor.discussion_thread', thread_id=t.id) }}">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

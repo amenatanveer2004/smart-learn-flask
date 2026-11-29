@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submitted Assignments - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li class="active"><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Analytics</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Submitted Assignments</h1>
+                <p>View and download student submissions.</p>
+            </header>
+            <div class="toolbar">
+                <form method="GET" action="{{ url_for('instructor.instructor_submissions') }}" class="inline-form">
+                    <select name="course_id">
+                        <option value="">All Courses</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}" {% if selected_course_id == c.id %}selected{% endif %}>{{ c.title }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-secondary">Filter</button>
+                </form>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+            {% for category,message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <section class="course-table-container">
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Assignment</th>
+                            <th>Course</th>
+                            <th>Submitted At</th>
+                            <th>Grade</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if submissions %}
+                        {% for sub in submissions %}
+                        <tr>
+                            <td>{{ sub[1] }}</td>
+                            <td>{{ sub[2] }}</td>
+                            <td>{{ sub[3] }}</td>
+                            <td>
+                                {% if sub[0].submission_date %}
+                                {{ sub[0].submission_date.strftime('%Y-%m-%d %H:%M') }}
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('instructor.grade_submission', submission_id=sub[0].id) }}">
+                                    <input type="number" step="0.01" name="grade" class="grade-input" value="{% if sub[0].grade is not none %}{{ sub[0].grade }}{% endif %}" placeholder="Grade">
+                                    <button type="submit">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('instructor.download_submission', submission_id=sub[0].id) }}">Download</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6">No submissions available.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

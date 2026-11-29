@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ thread.title if thread else 'Discussion' }} - SmartLearn LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/discussions.css') }}">
+</head>
+
+<body class="discussion-thread-page">
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+                    <li class="active"><a href="{{ url_for('student.discussions') }}">Discussions</a></li>
+                    <li><a href="{{ url_for('student.jarvis_page') }}">AI Assistant</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                    <div>
+                        <h1 style="margin-bottom:4px;">{{ thread.title }}</h1>
+                        <div class="discussion-meta">
+                            {{ thread.course.title if thread.course else 'Course' }}
+                            • Created {{ thread.created_at.strftime('%Y-%m-%d %H:%M') if thread.created_at else 'N/A' }}
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <a class="btn btn-secondary" href="{{ url_for('student.discussions') }}">Back</a>
+                        {% if thread.is_locked %}
+                        <span class="badge-locked">Locked</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <section class="discussion-card">
+                {% if posts %}
+                {% for p in posts %}
+                <div class="discussion-post">
+                    <div class="discussion-meta">
+                        <span class="author">{{ p.user.fullname if p.user and p.user.fullname else (p.user.username if p.user else 'User') }}</span>
+                        • {{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else 'N/A' }}
+                    </div>
+                    <div class="content">{{ p.content }}</div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="discussion-meta">No messages yet.</div>
+                {% endif %}
+            </section>
+
+            <section class="discussion-card discussion-form">
+                <h2 style="margin:0 0 10px 0;">Reply</h2>
+                {% if thread.is_locked %}
+                <div class="discussion-meta">This discussion is locked. Replies are disabled.</div>
+                {% else %}
+                <form method="POST" action="{{ url_for('student.discussion_thread', thread_id=thread.id) }}">
+                    <div class="form-group" style="max-width: 900px;">
+                        <textarea class="form-control" name="content" placeholder="Write your reply…" required></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Post Reply</button>
+                </form>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>
+

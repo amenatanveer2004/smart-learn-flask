@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course.title }} - Playlist - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_mentor_bot.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="student-container" id="course-playlist-app" data-course-id="{{ course.id }}">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>{{ course.title }}</h1>
+                <p>{{ course.description }}</p>
+            </header>
+
+            <section class="playlist-section">
+                <h2>Course Videos</h2>
+                <div class="video-grid">
+                    {% for video in videos %}
+                    <div class="video-card {% if video.id in watched_video_ids %}watched{% endif %}">
+                        <div class="video-container">
+                            <iframe src="{{ video.url }}{{ '&' if '?' in video.url else '?' }}enablejsapi=1" width="100%" height="200" frameborder="0" allowfullscreen data-video-id="{{ video.id }}"></iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3 class="video-title">{{ video.title }}</h3>
+                            {% if video.id in watched_video_ids %}
+                            <span class="watched-indicator">Watched</span>
+                            {% endif %}
+                            <button class="mark-watched-btn" type="button" data-video-id="{{ video.id }}">Mark as Watched</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common_ui.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/course_playlist.js') }}"></script>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

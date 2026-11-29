@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartLearn LMS - AI-Powered Learning Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/testimonials.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css') }}">
+
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h2 class="logo">SmartLearn LMS</h2>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('main.index') }}">Home</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#courses">Courses</a></li>
+                    <li><a href="#testimonials">Testimonials</a></li>
+                    <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+                    <li><a href="{{ url_for('main.contact') }}">Contact Us</a></li>
+                    {% if session.get('user_id') %}
+                    {% if role == 'admin' %}
+                    <li><a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a></li>
+                    {% elif role == 'instructor' %}
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    {% else %}
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                    {% else %}
+                    <li><a class="btn-nav" href="{{ url_for('auth.login') }}">Login</a></li>
+                    <li><a class="btn-nav" href="{{ url_for('auth.register') }}">Register</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container hero-content">
+            {% if session.get('user_id') %}
+            <h1>Welcome back to SmartLearn</h1>
+            <p>Pick up where you left off, explore new courses, and stay on track with progress analytics.</p>
+            {% else %}
+            <h1>Modern Learning, Built for Results</h1>
+            <p>SmartLearn is a professional LMS for courses, assignments, quizzes, progress tracking, and analytics—designed for students and educators.</p>
+            {% endif %}
+
+           
+            {% if session.get('user_id') %}
+            {% if role == 'admin' %}
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="btn-primary">Go to Dashboard</a>
+            {% elif role == 'instructor' %}
+            <a href="{{ url_for('instructor.instructor_dashboard') }}" class="btn-primary">Go to Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn-primary">Go to Your Dashboard</a>
+            {% endif %}
+            {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn-primary">Get Started for Free</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="platform-metrics" id="metrics">
+        <div class="container">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">{{ stats.courses }}</div>
+                    <div class="metric-label">Courses</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">{{ stats.students }}</div>
+                    <div class="metric-label">Students</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">{{ stats.instructors }}</div>
+                    <div class="metric-label">Instructors</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">{{ stats.enrollments }}</div>
+                    <div class="metric-label">Enrollments</div>
+                </div>
+            </div>
+            <div class="metrics-note">
+                Live platform overview based on current data.
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Why Choose SmartLearn?</h2>
+                <p>Our platform is built with cutting-edge technology to support educators and inspire learners.</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <h3>AI-Driven Analytics</h3>
+                    <p>Gain deep insights into student performance with our advanced AI-powered data analytics.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Personalized Learning Paths</h3>
+                    <p>Customize course recommendations and content for each individual learner's progress.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Interactive Dashboard</h3>
+                    <p>Monitor course completion, grades, and engagement through a clean, intuitive interface.</p>
+                </div>
+                 <div class="feature-item">
+                    <h3>Secure AI Proctoring</h3>
+                    <p>Ensure academic integrity with our automated, AI-powered exam monitoring system.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="courses-showcase" id="courses">
+        <div class="container">
+            <div class="section-title">
+                <h2>Popular Courses</h2>
+                <p>Explore trending courses on SmartLearn. Enroll and start learning in minutes.</p>
+            </div>
+
+            <div class="showcase-grid">
+                {% if featured_courses and featured_courses|length > 0 %}
+                    {% for course in featured_courses %}
+                    <div class="showcase-card">
+                        {% set thumb_url = (url_for('static', filename=course.thumbnail|replace('\\','/')) if course.thumbnail else url_for('static', filename='images/default_course.svg')) %}
+                        <div class="showcase-thumb" style="--showcase-thumb: url('{{ thumb_url }}');">
+                            <img src="{{ thumb_url }}" alt="{{ course.title }}" loading="lazy" decoding="async">
+                            <div class="showcase-badge">{{ course.enrollment_count }} enrolled</div>
+                        </div>
+                        <div class="showcase-body">
+                            <h3 title="{{ course.title }}">{{ course.title }}</h3>
+                            {% if course.instructor_name %}
+                            <div class="showcase-meta">Instructor: {{ course.instructor_name }}</div>
+                            {% else %}
+                            <div class="showcase-meta">Instructor: SmartLearn Team</div>
+                            {% endif %}
+                            <p class="showcase-desc">
+                                {{ course.description[:140] }}{% if course.description|length > 140 %}...{% endif %}
+                            </p>
+                            <div class="showcase-actions">
+                                {% if session.get('user_id') and role == 'student' %}
+                                <a href="{{ url_for('student.course_playlist', course_id=course.id) }}" class="btn-primary btn-small">View Course</a>
+                                {% else %}
+                                <a href="{{ url_for('auth.login') }}" class="btn-primary btn-small">Login to Enroll</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="showcase-empty">
+                        <h3>No courses available yet</h3>
+                        <p>Once courses are added, they'll appear here automatically.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <div class="container">
+            <div class="section-title">
+                <h2>Get Started in 3 Easy Steps</h2>
+            </div>
+            <div class="steps-grid">
+                <div class="step">
+                    <span>1</span>
+                    <h4>Create Your Account</h4>
+                    <p>Sign up in seconds and get immediate access to our platform.</p>
+                </div>
+                <div class="step">
+                    <span>2</span>
+                    <h4>Enroll in a Course</h4>
+                    <p>Browse our extensive catalog and find the perfect course for you.</p>
+                </div>
+                <div class="step">
+                    <span>3</span>
+                    <h4>Start Learning</h4>
+                    <p>Engage with interactive content and track your progress with your AI Mentor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="testimonials">
+        <div class="container">
+            <div class="section-title">
+                <h2>What Our Users Say</h2>
+                <p>Thousands of learners and educators trust SmartLearn to power their success.</p>
+            </div>
+            <div class="testimonial-grid">
+                <div class="testimonial-item">
+                    <p>"SmartLearn has revolutionized my classroom. The AI analytics help me identify struggling students before it's too late."</p>
+                    <span>- Dr. Emily Carter, University Professor</span>
+                </div>
+                <div class="testimonial-item">
+                    <p>"As a student, the personalized feedback from the AI Mentor has been a game-changer for my coding skills."</p>
+                    <span>- John Davis, Computer Science Student</span>
+                </div>
+                <div class="testimonial-item">
+                    <p>"The platform is incredibly intuitive. I was able to create and launch my first course in just a few hours!"</p>
+                    <span>- Sarah Lee, Online Course Creator</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to Transform Your Learning Experience?</h2>
+            <p>Join thousands of students and educators who are shaping the future of education.</p>
+            {% if session.get('user_id') %}
+            {% if role == 'admin' %}
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="btn-primary">Go to Dashboard</a>
+            {% elif role == 'instructor' %}
+            <a href="{{ url_for('instructor.instructor_dashboard') }}" class="btn-primary">Go to Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn-primary">Go to Dashboard</a>
+            {% endif %}
+            {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn-primary">Join Now for Free</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; {{ current_year }} SmartLearn LMS. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/homepage.js') }}"></script>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+</html>

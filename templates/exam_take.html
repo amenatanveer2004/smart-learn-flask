@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ exam.title }} - SmartLearn LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/exam_take.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/proctoring_floating.css') }}">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+</head>
+
+<body class="exam-taking-page">
+    <div class="exam-shell" data-exam-shell>
+        <header class="exam-topbar">
+            <div class="exam-brand">
+                <a class="exam-logo" href="{{ url_for('main.index') }}">SmartLearn</a>
+                <div class="exam-context">
+                    <div class="exam-title">{{ exam.title }}</div>
+                </div>
+            </div>
+
+            <div class="exam-controls">
+                <div class="exam-timer" data-exam-timer>--:--</div>
+                <button class="btn exam-finish" type="button" data-exam-finish disabled>Finish Exam</button>
+            </div>
+        </header>
+
+        <main class="exam-main">
+            <aside class="exam-nav">
+                <div class="exam-nav-header">
+                    <div class="label">Questions</div>
+                    <div class="value" data-exam-progress>0 / {{ questions|length }}</div>
+                </div>
+                <div class="exam-nav-list" data-exam-nav>
+                    {% for q in questions %}
+                    <button type="button" class="exam-nav-item" data-q-index="{{ loop.index0 }}">
+                        <span class="num">{{ loop.index }}</span>
+                        <span class="state" data-q-state>Not answered</span>
+                    </button>
+                    {% endfor %}
+                    {% if not questions %}
+                    <div class="exam-empty">
+                        No questions yet. Ask your instructor to add questions and publish the exam.
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="exam-nav-footer">
+                    <button class="btn btn-secondary" type="button" data-exam-prev disabled>Previous</button>
+                    <button class="btn" type="button" data-exam-next disabled>Next</button>
+                </div>
+            </aside>
+
+            <section class="exam-stage">
+                <div class="exam-start-overlay" data-exam-start>
+                    <div class="exam-start-card">
+                        <h1>Ready to start?</h1>
+                        <p class="muted">
+                            This exam runs in fullscreen with AI proctoring. Keep your camera on and avoid switching tabs/windows.
+                            Unusual movement may trigger snapshots for instructor review.
+                        </p>
+                        <label class="exam-consent">
+                            <input type="checkbox" data-exam-consent>
+                            <span>I consent to camera-based proctoring for this exam.</span>
+                        </label>
+                        <div class="exam-start-status muted" data-exam-start-status>
+                            Camera check pending…
+                        </div>
+                        <div class="exam-start-meta">
+                            <div><strong>Duration:</strong> {{ exam.duration_minutes or 30 }} minutes</div>
+                            <div><strong>Questions:</strong> {{ questions|length }}</div>
+                        </div>
+                        {% if exam.instructions %}
+                        <div class="exam-instructions">
+                            <strong>Instructions</strong>
+                            <div class="text">{{ exam.instructions }}</div>
+                        </div>
+                        {% endif %}
+                        <div class="exam-start-actions">
+                            <button class="btn btn-primary" type="button" data-exam-begin {% if not questions %}disabled{% endif %}>
+                                Start Exam
+                            </button>
+                            <a class="btn btn-secondary" href="{{ url_for('student.exams') }}">Back</a>
+                        </div>
+                        <div class="exam-start-footnote muted">
+                            By starting, you consent to proctoring for academic integrity.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exam-terminate-overlay hidden" data-exam-terminated>
+                    <div class="exam-start-card">
+                        <h1>Exam terminated</h1>
+                        <p class="muted" data-exam-terminated-msg>
+                            This attempt was terminated due to proctoring violations.
+                        </p>
+                        <div class="exam-start-actions">
+                            <a class="btn btn-primary" href="{{ url_for('student.exams') }}">Back to Exams</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exam-question-card hidden" data-exam-question>
+                    <div class="exam-question-top">
+                        <div class="q-count" data-q-count>Question</div>
+                        <div class="q-hint muted">Autosave is on (demo: saved locally).</div>
+                    </div>
+
+                    {% for q in questions %}
+                    <div class="question-panel hidden" data-panel-index="{{ loop.index0 }}">
+                        <h2 class="question-title">{{ q.prompt }}</h2>
+                        <div class="question-options">
+                            {% set opts = options_by_qid.get(q.id, []) %}
+                            {% for opt in opts %}
+                            <label class="opt">
+                                <input type="radio" name="q_{{ q.id }}" value="{{ opt.id }}" data-qid="{{ q.id }}">
+                                <span class="opt-text">{{ opt.text }}</span>
+                            </label>
+                            {% endfor %}
+                            {% if not opts %}
+                            <div class="muted">No options for this question.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="exam-submit-row">
+                        <button class="btn btn-secondary" type="button" data-exam-prev2 disabled>Previous</button>
+                        <div class="submit-spacer"></div>
+                        <button class="btn" type="button" data-exam-next2 disabled>Next</button>
+                        <button class="btn btn-primary" type="button" data-exam-finish2 disabled>Finish</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    {# Floating proctor widget (bottom-right) #}
+    <div class="proctor-float hidden" data-proctor-float>
+        <button class="proctor-min" type="button" data-proctor-min aria-label="Minimize proctoring">—</button>
+        <div class="proctor-head">
+            <span class="dot" data-proctor-dot></span>
+            <span class="title">Proctoring</span>
+            <span class="meta" data-proctor-meta>Idle</span>
+        </div>
+        <div class="proctor-body" data-proctor-body>
+            <video class="proctor-video" data-proctor-video autoplay muted playsinline></video>
+            <div class="proctor-stats">
+                <div class="stat"><span>Motion</span><strong data-proctor-motion>—</strong></div>
+                <div class="stat"><span>Captures</span><strong data-proctor-captures>0</strong></div>
+                <div class="stat"><span>Switches</span><strong data-proctor-switches>0</strong></div>
+            </div>
+            <div class="proctor-warn hidden" data-proctor-warning></div>
+        </div>
+    </div>
+
+    <script>
+        window.EXAM_TAKE = {
+            examId: {{ exam.id }},
+            durationMinutes: {{ exam.duration_minutes or 30 }},
+            questionCount: {{ questions|length }},
+            requireCamera: {{ 'true' if exam.require_camera else 'false' }},
+            requireFullscreen: {{ 'true' if exam.require_fullscreen else 'false' }},
+        };
+    </script>
+    <script defer src="{{ url_for('static', filename='js/proctoring_strict.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/exam_take.js') }}"></script>
+</body>
+
+</html>

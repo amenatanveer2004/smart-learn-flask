@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Progress Analytics - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_mentor_bot.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+                    <li class="active"><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Progress Analytics</h1>
+                <p>An elegant overview of your learning journey.</p>
+            </header>
+
+            {% if progress_data and progress_data|length > 0 %}
+            <div class="chart-grid">
+                <div class="chart-container">
+                    <h2 class="chart-title">Overall Completion</h2>
+                    <canvas id="overallProgressChart" data-progress='{{ progress_data | tojson | safe }}'></canvas>
+                </div>
+                <div class="chart-container">
+                    <h2 class="chart-title">Course Breakdown</h2>
+                    <canvas id="courseProgressChart" data-progress='{{ progress_data | tojson | safe }}'></canvas>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No progress yet. Enroll in a course and start watching videos to see analytics here.</p>
+            </div>
+            {% endif %}
+
+            <div class="progress-grid">
+                {% for item in progress_data %}
+                <div class="progress-card">
+                    <h3>{{ item.course_title }}</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" data-progress="{{ item.progress }}">{{ item.progress }}%</div>
+                    </div>
+                    <div class="progress-details">
+                        <span>
+                            {{ item.completed_videos }} / {{ item.total_videos }} completed
+                            {% if item.in_progress_videos and item.in_progress_videos > 0 %}
+                            • {{ item.in_progress_videos }} in progress
+                            {% endif %}
+                        </span>
+                        <span>{{ item.time_watched_human }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common_ui.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

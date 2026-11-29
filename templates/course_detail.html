@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Details - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_mentor_bot.css') }}">
+</head>
+<body>
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+<nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Course Details for {{ id }}</h1>
+                <p>Explore the content and modules for this course.</p>
+            </header>
+
+            <section class="course-details">
+                <h2>Course Information</h2>
+                <p><strong>Course ID:</strong> {{ id }}</p>
+                <p><strong>Description:</strong> This is a detailed view of the course. Here you can find modules, assignments, and more.</p>
+                <!-- Add more dynamic content as needed -->
+            </section>
+        </main>
+    </div>
+
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+</html>

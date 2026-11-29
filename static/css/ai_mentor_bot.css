@@ -1,0 +1,27 @@
+#ai-bot-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 999;
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 16px;
+    background: #1f4f9c;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#ai-bot-window {
+    position: fixed;
+    right: 24px;
+    bottom: 76px;
+    width: 320px;
+    max-width: calc(100vw - 32px);
+    background: #fff;
+    border: 1px solid #d6dbe4;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    display: none;
+    z-index: 998;
+}

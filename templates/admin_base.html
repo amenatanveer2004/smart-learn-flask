@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+
+{% block container_class %}admin-container{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_common.css') }}">
+{% endblock %}

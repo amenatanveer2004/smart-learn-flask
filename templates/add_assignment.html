@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Assignment</title>
+</head>
+<body>
+    <h2>Add Assignment for {{ course.title }}</h2>
+
+    <form method="POST">
+        <label>Assignment Title:</label>
+        <input type="text" name="title" required><br><br>
+
+        <label>Due Date:</label>
+        <input type="date" name="due_date" required><br><br>
+
+        <button type="submit">Create Assignment</button>
+    </form>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+</html>

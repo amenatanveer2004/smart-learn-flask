@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weekly Quizzes - SmartLearn LMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_mentor_bot.css') }}">
+</head>
+<body>
+  <div class="student-container">
+    <aside class="sidebar">
+      <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+          <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+          <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+          <li class="active"><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+      <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+      <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+      <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+      <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+      <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+    </ul>
+  </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <h1>Weekly Quizzes</h1>
+        <p>Weekly quizzes are published by your instructor for each course. Select a course to view available quizzes.</p>
+      </header>
+
+      <section class="content-card">
+        <form method="GET" class="spaced-bottom">
+          <div class="form-group" style="max-width: 520px;">
+            <label for="course_id">Course</label>
+            <select class="form-control" id="course_id" name="course_id" onchange="this.form.submit()">
+              <option value="">All enrolled courses</option>
+              {% for c in courses %}
+                <option value="{{ c.id }}" {% if selected_course_id == c.id %}selected{% endif %}>{{ c.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <noscript><button class="btn btn-secondary" type="submit">Filter</button></noscript>
+        </form>
+
+        <h2 style="margin-top:0;">Available Quizzes</h2>
+        {% if quizzes and quizzes|length > 0 %}
+          <div class="course-cards" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+            {% for q in quizzes %}
+              {% set a = attempts_by_quiz_id.get(q.id) %}
+              <div class="course-card">
+                <div class="course-card-header" style="background: var(--brand-primary);">
+                  <h3 style="margin:0;">{{ q.title }}</h3>
+                  <p style="margin:6px 0 0 0; opacity:0.9;">Week of {{ q.week_of.isoformat() }}</p>
+                </div>
+                <div class="course-card-body">
+                  {% if a %}
+                    <p><strong>Last score:</strong> {{ a.score or 0 }} / {{ a.total_points or 0 }}</p>
+                    <p class="text-muted" style="margin:0;">Submitted at {{ a.submitted_at.strftime('%Y-%m-%d %H:%M') if a.submitted_at else '' }}</p>
+                  {% else %}
+                    <p style="margin:0;">Not attempted yet.</p>
+                  {% endif %}
+                </div>
+                <div class="course-card-actions" style="padding: 14px 20px; border-top: 1px solid var(--border); display:flex; justify-content:flex-end;">
+                  <a class="btn btn-secondary" href="{{ url_for('student.take_weekly_quiz', quiz_id=q.id) }}">Open</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <p>No weekly quizzes published yet.</p>
+          </div>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+
+  {# Floating JARVIS assistant #}
+  {% include 'components/jarvis.html' %}
+</body>
+</html>

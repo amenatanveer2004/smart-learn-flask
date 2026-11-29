@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Assignment - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+<body>
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li class="active"><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Submit Assignment</h1>
+                <p>Upload your assignment file (PDF only).</p>
+            </header>
+
+            <section class="content-card">
+                <h2>{{ assignment.title }}</h2>
+                <p>Course: {{ assignment.course.title }}</p>
+                <p>Due Date: {{ assignment.due_date.strftime('%Y-%m-%d') if assignment.due_date else 'No Due Date' }}</p>
+                {% if submitted %}
+                    <p>You have already submitted this assignment.</p>
+                    <a href="{{ url_for('student.assignments') }}">Back to Assignments</a>
+                {% else %}
+                    <form method="POST" enctype="multipart/form-data">
+                        <label for="file">Select PDF file:</label>
+                        <input type="file" id="file" name="file" accept=".pdf" required>
+                        <button type="submit">Submit</button>
+                    </form>
+                    {% if error %}
+                        <p class="error-text">{{ error }}</p>
+                    {% endif %}
+                {% endif %}
+            </section>
+        </main>
+    </div>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+</html>

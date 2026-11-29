@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attempt Review - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li class="active"><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Attempt #{{ attempt.id }}</h1>
+                <p>
+                    Status: {{ attempt.status }}
+                    {% if attempt.disqualified_reason %}
+                    •
+                    {% if attempt.disqualified_reason.startswith('REVIEW_REQUIRED:') and attempt.status != 'disqualified' %}
+                    <span class="error-text">Review required</span>
+                    {% else %}
+                    Reason: {{ attempt.disqualified_reason }}
+                    {% endif %}
+                    {% endif %}
+                </p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="toolbar">
+                <a class="btn btn-secondary" href="{{ url_for('instructor.proctoring_review') }}">Back</a>
+            </div>
+
+            <section class="form-container" style="max-width: 1100px;">
+                <h2 style="margin-top: 0;">Decision</h2>
+                <form method="POST" class="spaced-bottom">
+                    <input type="hidden" name="action" value="mark_clean">
+                    <button class="btn btn-secondary" type="submit">Mark Clean</button>
+                </form>
+                <form method="POST">
+                    <input type="hidden" name="action" value="disqualify">
+                    <div class="form-group">
+                        <label for="reason">Disqualify reason</label>
+                        <input class="form-control" id="reason" name="reason" type="text" placeholder="e.g., repeated tab switching / unusual movements" required>
+                    </div>
+                    <button class="btn btn-delete" type="submit" data-confirm="Disqualify this attempt?">Disqualify</button>
+                </form>
+            </section>
+
+            <section class="course-table-container" style="margin-top: 18px;">
+                <h2 style="margin: 0 0 10px 0;">Snapshots</h2>
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Reason</th>
+                            <th>Score</th>
+                            <th>Preview</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if snaps and snaps|length > 0 %}
+                        {% for s in snaps %}
+                        <tr>
+                            <td>{{ s.created_at.strftime('%Y-%m-%d %H:%M:%S') if s.created_at else '—' }}</td>
+                            <td>{{ s.reason or '—' }}</td>
+                            <td>{{ '%.3f'|format(s.score) if s.score is not none else '—' }}</td>
+                            <td>
+                                <a class="btn btn-secondary" href="{{ url_for('instructor.proctoring_snapshot', snap_id=s.id) }}" target="_blank">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="table-cell-center">No snapshots.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="course-table-container" style="margin-top: 18px;">
+                <h2 style="margin: 0 0 10px 0;">Events</h2>
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>Score</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if events and events|length > 0 %}
+                        {% for e in events %}
+                        <tr>
+                            <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') if e.created_at else '—' }}</td>
+                            <td>{{ e.event_type }}</td>
+                            <td>{{ e.severity }}</td>
+                            <td>{{ '%.3f'|format(e.score) if e.score is not none else '—' }}</td>
+                            <td>{{ e.reason or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="table-cell-center">No events.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common_ui.js') }}"></script>
+</body>
+
+</html>

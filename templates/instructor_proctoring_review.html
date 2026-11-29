@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proctoring Review - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li class="active"><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Proctoring Review</h1>
+                <p>Review unusual movement snapshots/events reported during student exams.</p>
+            </header>
+
+            <section class="course-table-container">
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>Started</th>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Exam</th>
+                            <th>Status</th>
+                            <th>Events</th>
+                            <th>Snapshots</th>
+                            <th>Risk</th>
+                            <th>Violations</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if rows and rows|length > 0 %}
+                        {% for attempt, course_title, exam_title, student_name, snap_count, event_count in rows %}
+                        <tr>
+                            <td>{{ attempt.started_at.strftime('%Y-%m-%d %H:%M') if attempt.started_at else '—' }}</td>
+                            <td>{{ student_name or 'Student' }}</td>
+                            <td>{{ course_title }}</td>
+                            <td>{{ exam_title }}</td>
+                            <td>
+                                {% if attempt.status == 'disqualified' %}
+                                <span class="error-text">Disqualified</span>
+                                {% elif attempt.status == 'submitted' %}
+                                <span class="success-text">Submitted</span>
+                                {% elif attempt.disqualified_reason and attempt.disqualified_reason.startswith('REVIEW_REQUIRED:') %}
+                                <span class="error-text">Review required</span>
+                                {% else %}
+                                In progress
+                                {% endif %}
+                            </td>
+                            <td>{{ event_count }}</td>
+                            <td>{{ snap_count }}</td>
+                            <td>{{ '%.1f'|format(attempt.risk_score or 0) }}</td>
+                            <td>{{ attempt.proctor_violation_count or 0 }}</td>
+                            <td class="actions">
+                                <a class="btn btn-secondary" href="{{ url_for('instructor.proctoring_attempt_detail', attempt_id=attempt.id) }}">Review</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="table-cell-center">No proctored attempts yet.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

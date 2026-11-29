@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ quiz.title }} - Weekly Quiz</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_mentor_bot.css') }}">
+</head>
+<body>
+  <div class="student-container">
+    <aside class="sidebar">
+      <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+          <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+          <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+          <li class="active"><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+          <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+          <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+          <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+          <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+          <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <h1>{{ quiz.title }}</h1>
+        <p>Week of {{ quiz.week_of.isoformat() }}</p>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <section class="content-card">
+        {% if show_result and latest_attempt %}
+          <h2 style="margin-top:0;">Result</h2>
+          <p><strong>Score:</strong> {{ latest_attempt.score or 0 }} / {{ latest_attempt.total_points or 0 }}</p>
+          <p class="text-muted">Submitted at {{ latest_attempt.submitted_at.strftime('%Y-%m-%d %H:%M') if latest_attempt.submitted_at else '' }}</p>
+          <a class="btn btn-secondary" href="{{ url_for('student.quiz') }}">Back to quizzes</a>
+        {% else %}
+          {% if not questions or questions|length == 0 %}
+            <p>No questions yet.</p>
+            <a class="btn btn-secondary" href="{{ url_for('student.quiz') }}">Back</a>
+          {% else %}
+            {% if quiz.instructions %}
+              <p>{{ quiz.instructions }}</p>
+            {% endif %}
+            <form method="POST">
+              {% for q in questions %}
+                <div class="content-card" style="margin-bottom: 16px;">
+                  <h3 style="margin-top:0;">Q{{ loop.index }}. {{ q.prompt }}</h3>
+                  <div class="quiz-options">
+                    {% for opt in options_by_qid.get(q.id, []) %}
+                      <label style="display:block; margin: 10px 0;">
+                        <input type="radio" name="q{{ q.id }}" value="{{ opt.id }}" required>
+                        {{ opt.text }}
+                      </label>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+              <button type="submit" class="btn btn-primary">Submit Quiz</button>
+              <a class="btn btn-secondary" href="{{ url_for('student.quiz') }}">Cancel</a>
+            </form>
+          {% endif %}
+        {% endif %}
+      </section>
+    </main>
+  </div>
+
+  {% include 'components/jarvis.html' %}
+</body>
+</html>
+

@@ -1,0 +1,11 @@
+{# Student-only: do not render chatbot UI/assets for admin or instructor pages. #}
+{% if session.get('user_id') and session.get('role') == 'student' and request.blueprint == 'student' %}
+  {# Floating launcher button: opens the dedicated JARVIS page. #}
+  <div class="jarvis-root jarvis-root--launcher" aria-live="polite">
+    <a id="jarvis-button" class="jarvis-button" href="{{ url_for('student.jarvis_page') }}" aria-label="Open JARVIS">
+      <img src="{{ url_for('static', filename='images/jarvis_logo.svg') }}" alt="" aria-hidden="true">
+    </a>
+  </div>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/jarvis_floating.css') }}">
+{% endif %}

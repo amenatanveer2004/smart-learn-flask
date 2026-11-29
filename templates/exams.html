@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exams - SmartLearn LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li class="active"><a href="{{ url_for('student.exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Exams</h1>
+                <p>Instructor-generated exams unlock only after you complete each course.</p>
+            </header>
+
+            <section class="content-card">
+                <div class="exams-header">
+                    <h2>Available Exams</h2>
+                    <p class="exams-subtitle">Completion-based access with secure exam experience.</p>
+                </div>
+
+                <div class="exam-grid">
+                    {% if exams_data and exams_data|length > 0 %}
+                    {% for item in exams_data %}
+                    {% set course = item.course %}
+                    <div class="exam-card">
+                        <div class="exam-card-top">
+                            <div class="exam-course-title">{{ course.title }}</div>
+                            <span class="exam-status {% if item.unlocked %}unlocked{% else %}locked{% endif %}">
+                                {% if item.unlocked %}Unlocked{% else %}Locked{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="exam-card-mid">
+                            <div class="exam-progress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" data-progress="{{ item.progress }}"></div>
+                                </div>
+                                <span class="exam-progress-text">{{ item.progress }}% course completed</span>
+                            </div>
+
+                            {% if item.exam and item.exam.is_published %}
+                            <div class="exam-attempts">
+                                {% if item.attempts_left is none %}
+                                <span class="exam-attempts-text">Attempts: unlimited</span>
+                                {% else %}
+                                <span class="exam-attempts-text">Attempts left: {{ item.attempts_left }} / {{ item.exam.max_attempts }}</span>
+                                {% endif %}
+                                {% if item.in_progress_attempt %}
+                                <span class="exam-attempts-pill">In progress</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+
+                            {% if not item.exam %}
+                            <div class="exam-hint">Exam not available yet. Your instructor will publish it soon.</div>
+                            {% elif not item.exam.is_published %}
+                            <div class="exam-hint">Exam is in draft. It will appear once published by your instructor.</div>
+                            {% elif item.unlocked %}
+                                {% if item.can_start %}
+                                <div class="exam-hint">Ready when you are. Start the exam to test your understanding.</div>
+                                {% else %}
+                                <div class="exam-hint">No attempts left. Contact your instructor if you need a reset.</div>
+                                {% endif %}
+                            {% else %}
+                            <div class="exam-hint">Complete the course to unlock this exam.</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="exam-card-actions">
+                            {% if not item.exam %}
+                                <a class="btn btn-exam disabled" href="javascript:void(0)" aria-disabled="true" tabindex="-1">Not Available</a>
+                            {% elif not item.exam.is_published %}
+                                <a class="btn btn-exam disabled" href="javascript:void(0)" aria-disabled="true" tabindex="-1">Not Published</a>
+                            {% elif not item.unlocked %}
+                                <a class="btn btn-exam disabled" href="javascript:void(0)" aria-disabled="true" tabindex="-1">Locked</a>
+                            {% elif not item.can_start %}
+                                <a class="btn btn-exam disabled" href="javascript:void(0)" aria-disabled="true" tabindex="-1">No Attempts Left</a>
+                            {% else %}
+                                <a class="btn btn-exam" href="{{ url_for('student.take_exam', exam_id=item.exam.id) }}">
+                                    {% if item.in_progress_attempt %}Resume Exam{% else %}Start Exam{% endif %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <p>You are not enrolled in any courses yet. Enroll to unlock exams after completion.</p>
+                        <a href="{{ url_for('student.courses') }}" class="btn">Browse Courses</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common_ui.js') }}"></script>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

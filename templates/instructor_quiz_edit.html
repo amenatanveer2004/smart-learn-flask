@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Weekly Quiz - {{ course.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+</head>
+<body>
+  <div class="instructor-container">
+    <aside class="sidebar">
+      <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="{{ url_for('instructor.weekly_quiz_course', course_id=course.id) }}">Back to Quizzes</a></li>
+          <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <h1>Edit Weekly Quiz</h1>
+        <p>{{ course.title }} • Week of {{ quiz.week_of.isoformat() }}</p>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <section class="form-container" style="max-width: 1000px;">
+        <h2 style="margin-top: 0;">Settings</h2>
+        <form method="POST">
+          <input type="hidden" name="action" value="save_settings">
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input class="form-control" id="title" name="title" type="text" value="{{ quiz.title }}" required>
+          </div>
+          <div class="form-group">
+            <label for="week_of">Week start date</label>
+            <input class="form-control" id="week_of" name="week_of" type="date" value="{{ quiz.week_of.isoformat() }}" required>
+          </div>
+          <div class="form-group">
+            <label for="instructions">Instructions (optional)</label>
+            <textarea class="form-control" id="instructions" name="instructions" rows="3">{{ quiz.instructions or '' }}</textarea>
+          </div>
+          <div class="form-group">
+            <label style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" name="is_published" {% if quiz.is_published %}checked{% endif %}>
+              Publish (visible to students)
+            </label>
+          </div>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </form>
+      </section>
+
+      <section class="form-container" style="max-width: 1000px; margin-top: 18px;">
+        <h2 style="margin-top: 0;">Add Question</h2>
+        <form method="POST">
+          <input type="hidden" name="action" value="add_question">
+          <div class="form-group">
+            <label for="prompt">Prompt</label>
+            <textarea class="form-control" id="prompt" name="prompt" rows="3" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="points">Points</label>
+            <input class="form-control" id="points" name="points" type="number" min="1" max="20" value="1">
+          </div>
+
+          <div class="form-group">
+            <label>Option A</label>
+            <input class="form-control" name="option_a" type="text" required>
+          </div>
+          <div class="form-group">
+            <label>Option B</label>
+            <input class="form-control" name="option_b" type="text" required>
+          </div>
+          <div class="form-group">
+            <label>Option C</label>
+            <input class="form-control" name="option_c" type="text">
+          </div>
+          <div class="form-group">
+            <label>Option D</label>
+            <input class="form-control" name="option_d" type="text">
+          </div>
+
+          <div class="form-group">
+            <label for="correct_option">Correct option</label>
+            <select class="form-control" id="correct_option" name="correct_option">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" type="submit">Add Question</button>
+        </form>
+      </section>
+
+      <section class="course-table-container" style="margin-top: 18px;">
+        <h2 style="margin: 0 0 10px 0;">Questions</h2>
+        <table class="course-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Prompt</th>
+              <th>Points</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if questions and questions|length > 0 %}
+              {% for q in questions %}
+              <tr>
+                <td>{{ q.order }}</td>
+                <td style="max-width: 680px;">{{ q.prompt }}</td>
+                <td>{{ q.points }}</td>
+                <td class="actions">
+                  <form method="POST" class="inline-form" onsubmit="return confirm('Delete this question?');">
+                    <input type="hidden" name="action" value="delete_question">
+                    <input type="hidden" name="question_id" value="{{ q.id }}">
+                    <button class="btn btn-delete" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="table-cell-center">No questions yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="form-container" style="max-width: 1000px; margin-top: 18px;">
+        <h2 style="margin-top: 0;">Danger Zone</h2>
+        <form method="POST" onsubmit="return confirm('Delete this weekly quiz?');">
+          <input type="hidden" name="action" value="delete_quiz">
+          <button class="btn btn-delete" type="submit">Delete Quiz</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+

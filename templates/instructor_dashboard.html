@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active"><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li><a href="{{ url_for('instructor.discussions') }}">Discussions</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Welcome, {{ user.fullname if user else 'Instructor' }}!</h1>
+                <p>Here's a summary of your teaching activity.</p>
+            </header>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <h3>My Courses</h3>
+                    <p class="stat-value">{{ num_courses }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <p class="stat-value">{{ total_students }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Ungraded Assignments</h3>
+                    <p class="stat-value alert">{{ ungraded_assignments }}</p>
+                </div>
+            </section>
+            <section class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <a href="{{ url_for('instructor.manage_courses_instructor') }}?action=add"
+                        class="btn btn-primary">Create New Course</a>
+                    <a href="{{ url_for('instructor.instructor_submissions') }}" class="btn btn-secondary">Grade
+                        Submissions</a>
+                </div>
+            </section>
+            <section class="recent-submissions">
+                <h2>Recent Submissions</h2>
+                <div class="course-table-container">
+                    <table class="course-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Assignment</th>
+                                <th>Course</th>
+                                <th>Submitted At</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_submissions %}
+                            {% for sub, student_name, assignment_title, course_title in recent_submissions %}
+                            <tr>
+                                <td>{{ student_name }}</td>
+                                <td>{{ assignment_title }}</td>
+                                <td>{{ course_title }}</td>
+                                <td>{{ sub.submission_date.strftime('%Y-%m-%d %H:%M') if sub.submission_date else 'N/A' }}
+                                </td>
+                                <td>{% if sub.grade is not none %}{{ sub.grade|int if sub.grade|int == sub.grade else
+                                    sub.grade }}{% else %}Ungraded{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="table-cell-center">No recent submissions to display.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

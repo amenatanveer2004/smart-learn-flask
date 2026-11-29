@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ course.title }} - Weekly Quizzes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+</head>
+<body>
+  <div class="instructor-container">
+    <aside class="sidebar">
+      <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="{{ url_for('instructor.manage_weekly_quizzes') }}">Weekly Quizzes</a></li>
+          <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+          <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <h1>{{ course.title }}: Weekly Quizzes</h1>
+        <p>Create a new quiz for a week start date (e.g., Monday).</p>
+      </header>
+
+      <section class="form-container" style="max-width: 900px;">
+        <h2 style="margin-top: 0;">Create Weekly Quiz</h2>
+        <form method="POST">
+          <div class="form-group">
+            <label for="week_of">Week start date</label>
+            <input class="form-control" id="week_of" name="week_of" type="date" required>
+          </div>
+          <div class="form-group">
+            <label for="title">Title (optional)</label>
+            <input class="form-control" id="title" name="title" type="text" placeholder="e.g., Week 3 Quiz">
+          </div>
+          <button class="btn btn-primary" type="submit">Create Draft</button>
+          <a class="btn btn-secondary" href="{{ url_for('instructor.manage_weekly_quizzes') }}">Back</a>
+        </form>
+      </section>
+
+      <section class="course-table-container" style="margin-top: 18px;">
+        <h2 style="margin: 0 0 10px 0;">Existing Quizzes</h2>
+        <table class="course-table">
+          <thead>
+            <tr>
+              <th>Week Of</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Questions</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if quizzes and quizzes|length > 0 %}
+              {% for q in quizzes %}
+              <tr>
+                <td>{{ q.week_of.isoformat() }}</td>
+                <td>{{ q.title }}</td>
+                <td>
+                  {% if q.is_published %}
+                    <span class="success-text">Published</span>
+                  {% else %}
+                    Draft
+                  {% endif %}
+                </td>
+                <td>{{ question_count_by_quiz_id.get(q.id, 0) }}</td>
+                <td class="actions">
+                  <a class="btn btn-secondary" href="{{ url_for('instructor.weekly_quiz_edit', course_id=course.id, quiz_id=q.id) }}">Edit</a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="table-cell-center">No weekly quizzes yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+

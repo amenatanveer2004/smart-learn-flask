@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SmartLearn LMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_mentor_bot.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_page.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body class="dashboard-page">
+    <div class="student-container">
+        <aside class="sidebar">
+            <div class="logo"><a href="{{ url_for('main.index') }}">SmartLearn</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active"><a href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('student.courses') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('student.assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('student.quiz') }}">Quiz</a></li>
+                    <li><a href="{{ url_for('student.exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('student.progress') }}">Progress Analytics</a></li>
+                    <li><a href="{{ url_for('student.gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('student.discussions') }}">Discussions</a></li>
+                    <li><a href="{{ url_for('student.profile_student') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Welcome, {{ user.fullname }}!</h1>
+                <p>Continue your learning journey</p>
+            </header>
+
+            <div class="stats-summary">
+                <div class="stat-box">
+                    <h3>{{ enrolled_count }}</h3>
+                    <p>Courses Enrolled</p>
+                </div>
+
+                <div class="stat-box pink">
+                    <h3>{{ assignments_due_count }}</h3>
+                    <p>Assignments Due</p>
+                </div>
+
+                <div class="stat-box blue">
+                    <h3>{{ enrolled_count }}</h3>
+                    <p>Active Courses</p>
+                </div>
+            </div>
+
+            <section class="courses-grid dashboard-section">
+                <h2>My Enrolled Courses</h2>
+                <div class="courses-grid-container">
+                    {% if enrolled_courses and enrolled_courses|length > 0 %}
+                    {% for enrollment in enrolled_courses %}
+                    {% set course = enrollment.course %}
+                    {% if course %}
+                    {% set progress = recent_progress_data.get(course.id, {'progress': 0}) %}
+                    <div class="course-card">
+                        <div class="course-thumbnail">
+                            {% if course.thumbnail %}
+                            <img src="{{ url_for('static', filename=course.thumbnail|replace('\\','/')) }}" alt="{{ course.title }}" data-fallback-src="{{ url_for('static', filename='images/default_course.svg') }}">
+                            {% else %}
+                            <img src="{{ url_for('static', filename='images/default_course.svg') }}" alt="{{ course.title }}">
+                            {% endif %}
+                        </div>
+
+                        {% if progress.progress == 100 %}
+                        <div class="completed-badge">Completed</div>
+                        {% endif %}
+
+                        <div class="course-content">
+                            <h3>{{ course.title }}</h3>
+                            <div class="course-progress">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" data-progress="{{ progress.progress }}"></div>
+                                </div>
+                                <span>{{ progress.progress }}% Complete</span>
+                            </div>
+
+                            <div class="course-actions">
+                                <a href="{{ url_for('student.course_playlist', course_id=course.id) }}" class="btn btn-continue">Continue</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <p>You haven't enrolled in any courses yet.</p>
+                        <a href="{{ url_for('student.courses') }}" class="btn">Browse Courses</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="courses-grid dashboard-section">
+                <h2>Recommended Courses</h2>
+                {% if not has_interest_domains %}
+                <div class="recommendation-hint">
+                    <p>Set your interested domains to get better recommendations.</p>
+                    <a href="{{ url_for('student.profile_student') }}" class="btn btn-sm">Update Interests</a>
+                </div>
+                {% endif %}
+                <div class="courses-grid-container">
+                    {% if recommended_courses and recommended_courses|length > 0 %}
+                    {% for course in recommended_courses %}
+                    <div class="course-card">
+                        <div class="course-thumbnail">
+                            {% if course.thumbnail %}
+                            <img src="{{ url_for('static', filename=course.thumbnail|replace('\\','/')) }}" alt="{{ course.title }}" data-fallback-src="{{ url_for('static', filename='images/default_course.svg') }}">
+                            {% else %}
+                            <img src="{{ url_for('static', filename='images/default_course.svg') }}" alt="{{ course.title }}">
+                            {% endif %}
+                        </div>
+
+                        <div class="course-content">
+                            <h3>{{ course.title }}</h3>
+                            {% set reasons = (recommended_reason_map or {}).get(course.id, []) %}
+                            {% if reasons and reasons|length > 0 %}
+                            <p class="rec-reason">{{ reasons[0] }}</p>
+                            {% endif %}
+                            <div class="course-actions course-actions--recs">
+                                <form method="POST" action="{{ url_for('student.enroll_course', course_id=course.id) }}">
+                                    <button type="submit" class="btn btn-enroll">Enroll Now</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('student.recommendation_feedback') }}">
+                                    <input type="hidden" name="course_id" value="{{ course.id }}">
+                                    <input type="hidden" name="action" value="like">
+                                    <button type="submit" class="btn btn-like">More like this</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('student.recommendation_feedback') }}">
+                                    <input type="hidden" name="course_id" value="{{ course.id }}">
+                                    <input type="hidden" name="action" value="dislike">
+                                    <button type="submit" class="btn btn-dislike">Not interested</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <p>No recommended courses available at this time.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            {% if exploration_courses is defined and exploration_courses and exploration_courses|length > 0 %}
+            <section class="courses-grid dashboard-section">
+                <h2>Explore</h2>
+                <div class="courses-grid-container">
+                    {% for course in exploration_courses %}
+                    <div class="course-card">
+                        <div class="course-thumbnail">
+                            {% if course.thumbnail %}
+                            <img src="{{ url_for('static', filename=course.thumbnail|replace('\\','/')) }}" alt="{{ course.title }}" data-fallback-src="{{ url_for('static', filename='images/default_course.svg') }}">
+                            {% else %}
+                            <img src="{{ url_for('static', filename='images/default_course.svg') }}" alt="{{ course.title }}">
+                            {% endif %}
+                        </div>
+
+                        <div class="course-content">
+                            <h3>{{ course.title }}</h3>
+                            {% set reasons = (exploration_reason_map or {}).get(course.id, []) %}
+                            {% if reasons and reasons|length > 0 %}
+                            <p class="rec-reason">{{ reasons[0] }}</p>
+                            {% endif %}
+                            <div class="course-actions course-actions--recs">
+                                <form method="POST" action="{{ url_for('student.enroll_course', course_id=course.id) }}">
+                                    <button type="submit" class="btn btn-enroll">Enroll Now</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('student.recommendation_feedback') }}">
+                                    <input type="hidden" name="course_id" value="{{ course.id }}">
+                                    <input type="hidden" name="action" value="like">
+                                    <button type="submit" class="btn btn-like">Interested</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('student.recommendation_feedback') }}">
+                                    <input type="hidden" name="course_id" value="{{ course.id }}">
+                                    <input type="hidden" name="action" value="dislike">
+                                    <button type="submit" class="btn btn-dislike">Not interested</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common_ui.js') }}"></script>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>

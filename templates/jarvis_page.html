@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}JARVIS - SmartLearn{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/jarvis_page.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="jv-page">
+  <aside class="jv-sidebar" aria-label="JARVIS sidebar">
+    <div class="jv-brand">
+      <div class="jv-badge" aria-hidden="true">
+        <img src="{{ url_for('static', filename='images/jarvis_logo.svg') }}" alt="" aria-hidden="true">
+      </div>
+      <div class="jv-brand-text">
+        <div class="jv-title">JARVIS</div>
+        <div class="jv-subtitle">Assistant</div>
+      </div>
+    </div>
+    <a class="jv-new" href="{{ url_for('student.jarvis_page') }}" aria-label="New chat">
+      <i class="fas fa-plus" aria-hidden="true"></i>
+      <span>New chat</span>
+    </a>
+    <div class="jv-sidebar-footer">
+      <a class="jv-back" href="{{ url_for('student.dashboard') }}">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>Back to LMS</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="jv-main" aria-label="JARVIS chat">
+    <header class="jv-topbar">
+      <div class="jv-topbar-left">
+        <span class="jv-model">OpenRouter</span>
+        <span class="jv-dot" aria-hidden="true"></span>
+        <span class="jv-model-muted">JARVIS</span>
+      </div>
+      <button class="jv-clear" type="button" data-chat-clear aria-label="Clear chat">
+        <i class="fas fa-redo" aria-hidden="true"></i>
+        <span>Clear</span>
+      </button>
+    </header>
+
+    <section class="jv-thread" id="chat-messages" aria-live="polite">
+      <div class="jv-msg jv-msg--assistant">
+        <div class="jv-avatar" aria-hidden="true"><i class="fas fa-robot"></i></div>
+        <div class="jv-bubble">
+          <div class="jv-bubble-title">Hi, I'm JARVIS.</div>
+          <div class="jv-bubble-text">Ask a question like "What is Java?" or try:</div>
+          <div class="jv-actions">
+            <button class="jv-action" type="button" data-quick-message="Show my courses">Show my courses</button>
+            <button class="jv-action" type="button" data-quick-message="Show my assignments">Show my assignments</button>
+            <button class="jv-action" type="button" data-quick-message="Recommend courses">Recommend courses</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="jv-composer">
+      <form id="chat-form" class="jv-composer-inner" autocomplete="off">
+        <input
+          id="user-input"
+          class="jv-input"
+          type="text"
+          placeholder="Message JARVIS..."
+          aria-label="Message JARVIS"
+        />
+        <button class="jv-send" type="submit" aria-label="Send">
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>
+        </button>
+      </form>
+      <div class="jv-hint">JARVIS can make mistakes. Verify important info.</div>
+    </footer>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='js/chatbot_page.js') }}"></script>
+{% endblock %}

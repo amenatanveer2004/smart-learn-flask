@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ thread.title if thread else 'Discussion' }} - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+</head>
+
+<body>
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li class="active"><a href="{{ url_for('instructor.discussions') }}">Discussions</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1>{{ thread.title }}</h1>
+                <p>
+                    {{ course.title if course else (thread.course.title if thread.course else 'Course') }}
+                    • Created {{ thread.created_at.strftime('%Y-%m-%d %H:%M') if thread.created_at else 'N/A' }}
+                    • Status: {{ 'Locked' if thread.is_locked else 'Open' }}
+                </p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="toolbar">
+                <a class="btn btn-secondary" href="{{ url_for('instructor.discussions') }}">Back</a>
+                <form method="POST" action="{{ url_for('instructor.discussion_thread', thread_id=thread.id) }}" style="display:inline-block; margin-left:10px;">
+                    {% if thread.is_locked %}
+                    <input type="hidden" name="action" value="unlock">
+                    <button class="btn btn-secondary" type="submit">Unlock</button>
+                    {% else %}
+                    <input type="hidden" name="action" value="lock">
+                    <button class="btn btn-secondary" type="submit">Lock</button>
+                    {% endif %}
+                </form>
+            </div>
+
+            <section class="course-table-container" style="margin-bottom:30px;">
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>Author</th>
+                            <th>Time</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not posts %}
+                        <tr>
+                            <td colspan="3">No messages yet.</td>
+                        </tr>
+                        {% else %}
+                        {% for p in posts %}
+                        <tr>
+                            <td>{{ p.user.fullname if p.user and p.user.fullname else (p.user.username if p.user else 'User') }}</td>
+                            <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else 'N/A' }}</td>
+                            <td style="white-space:pre-wrap;">{{ p.content }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="form-container">
+                <h2 style="margin-top:0;">Reply</h2>
+                {% if thread.is_locked %}
+                <div class="error-message">This discussion is locked. Replies are disabled.</div>
+                {% else %}
+                <form class="course-form" method="POST" action="{{ url_for('instructor.discussion_thread', thread_id=thread.id) }}">
+                    <div class="form-group">
+                        <label for="content">Message</label>
+                        <textarea class="form-control" id="content" name="content" rows="5" placeholder="Write your reply…" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Post Reply</button>
+                    </div>
+                </form>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

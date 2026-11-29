@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Analytics - SmartLearn LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common_ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor_common.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/manage_courses.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_instructor.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="analytics-page">
+    <div class="instructor-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <a href="{{ url_for('main.index') }}">SmartLearn</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{{ url_for('instructor.instructor_dashboard') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('instructor.manage_courses_instructor') }}">My Courses</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_assignments') }}">Assignments</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_submissions') }}">Submissions</a></li>
+                    <li><a href="{{ url_for('instructor.instructor_gradebook') }}">Gradebook</a></li>
+                    <li><a href="{{ url_for('instructor.manage_exams') }}">Exams</a></li>
+                    <li><a href="{{ url_for('instructor.proctoring_review') }}">Proctoring Review</a></li>
+                    <li class="active"><a href="{{ url_for('instructor.analytics_instructor') }}">Student Analytics</a></li>
+                    <li><a href="{{ url_for('instructor.profile') }}">Profile</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Student Analytics</h1>
+                <p>Gain insights into student performance and engagement.</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="toolbar analytics-toolbar">
+                <div class="form-group analytics-filter">
+                    <div class="filter-label">Filter by Course</div>
+                    <select class="analytics-select" data-redirect-onchange="true" aria-label="Filter analytics by course">
+                        <option value="{{ url_for('instructor.analytics_instructor') }}">All Courses</option>
+                        {% for course in courses %}
+                        <option value="{{ url_for('instructor.analytics_instructor', course_id=course.id) }}" {% if selected_course_id==course.id %}selected{% endif %}>{{ course.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="analytics-subtitle">
+                    <div class="subtitle-title">Overview</div>
+                    <div class="subtitle-meta">Grades from assignment submissions</div>
+                </div>
+            </div>
+
+            <section class="stats-grid analytics-kpis">
+                <div class="stat-card kpi kpi-avg">
+                    <div class="kpi-top">
+                        <div class="kpi-label">Average Score</div>
+                        <div class="kpi-pill">Avg</div>
+                    </div>
+                    <p class="stat-value">{{ average_score }}%</p>
+                    <div class="kpi-hint">Across graded submissions</div>
+                </div>
+                <div class="stat-card kpi kpi-completion">
+                    <div class="kpi-top">
+                        <div class="kpi-label">Completion Rate</div>
+                        <div class="kpi-pill">Rate</div>
+                    </div>
+                    <p class="stat-value">{{ completion_rate }}%</p>
+                    <div class="kpi-hint">Graded vs total submissions</div>
+                </div>
+                <div class="stat-card kpi kpi-risk">
+                    <div class="kpi-top">
+                        <div class="kpi-label">At-Risk Students</div>
+                        <div class="kpi-pill danger">Alert</div>
+                    </div>
+                    <p class="stat-value {% if at_risk_students|int > 0 %}alert{% endif %}">{{ at_risk_students }}</p>
+                    <div class="kpi-hint">Grades below 40%</div>
+                </div>
+            </section>
+
+            <section class="analytics-panels">
+                <div class="analytics-card analytics-chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Grade Distribution</h3>
+                            <p>See the spread of performance (A–F).</p>
+                        </div>
+                        <div class="grade-chips" aria-label="Grade counts">
+                            <span class="chip chip-a">A {{ grade_counts['A'] }}</span>
+                            <span class="chip chip-b">B {{ grade_counts['B'] }}</span>
+                            <span class="chip chip-c">C {{ grade_counts['C'] }}</span>
+                            <span class="chip chip-d">D {{ grade_counts['D'] }}</span>
+                            <span class="chip chip-f">F {{ grade_counts['F'] }}</span>
+                        </div>
+                    </div>
+
+                    {% set total_graded = grade_counts['A'] + grade_counts['B'] + grade_counts['C'] + grade_counts['D'] + grade_counts['F'] %}
+                    {% if total_graded > 0 %}
+                    <div class="chart-wrap">
+                        <canvas id="gradeChart" data-a="{{ grade_counts['A'] }}" data-b="{{ grade_counts['B'] }}" data-c="{{ grade_counts['C'] }}" data-d="{{ grade_counts['D'] }}" data-f="{{ grade_counts['F'] }}"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="analytics-empty">
+                        <div class="empty-title">No graded submissions yet</div>
+                        <div class="empty-text">Once you grade assignments, insights and the distribution chart will appear here.</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="analytics-card analytics-insights">
+                    <div class="card-header">
+                        <div>
+                            <h3>Quick Insights</h3>
+                            <p>Actionable next steps based on current data.</p>
+                        </div>
+                    </div>
+                    <ul class="insight-list">
+                        <li><span class="dot dot-info"></span><strong>Raise completion:</strong> follow up on ungraded submissions to improve reporting accuracy.</li>
+                        <li><span class="dot dot-warn"></span><strong>Support at-risk:</strong> review students below 40% and offer targeted practice or mentoring.</li>
+                        <li><span class="dot dot-ok"></span><strong>Tag courses:</strong> keep assignments aligned with outcomes for cleaner distributions over time.</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/common_ui.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/analytics_instructor.js') }}"></script>
+    {# Floating JARVIS assistant #}
+    {% include 'components/jarvis.html' %}
+</body>
+
+</html>
